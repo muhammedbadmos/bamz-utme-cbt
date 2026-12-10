@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bamz UTME CBT Practice</title>
+<style>
+:root{--navy:#102c50;--blue:#1769aa;--pale:#f2f6fb;--ink:#18243a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pale);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:#fff;text-align:center;padding:25px 14px}
+header h1{margin:0;font-size:clamp(21px,5vw,30px)}
+header p{margin:9px 0 0;color:#dbe8f6}
+main{max-width:850px;margin:22px auto;padding:0 14px}
+.card{background:#fff;padding:22px;border-radius:13px;box-shadow:0 3px 14px #102c5012;margin-bottom:18px}
+h2{margin-top:0}
+label.field{display:block;font-weight:700;margin:13px 0 6px}
+input[type=text],input[type=email]{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+button{background:var(--blue);color:#fff;border:0;padding:13px 20px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(.94)}
+button:disabled{background:#8995a4;cursor:not-allowed}
+.muted{color:#64748b;font-size:13px;line-height:1.5}
+.topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700;margin-bottom:15px}
+#timer{color:#bd2525}
+.subject-title{background:#e8f1fb;padding:12px;border-radius:8px;margin:20px 0 8px}
+.question{padding:15px 0;border-bottom:1px solid #e5eaf0}
+.question p{font-weight:700;line-height:1.5;margin:0 0 10px}
+.option{display:block;background:#f5f7fa;padding:10px 12px;margin:7px 0;border-radius:7px;cursor:pointer;line-height:1.4}
+.option:hover{background:#e8f1fb}
+.option input{margin-right:9px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#exam,#result{display:none}
+.result-score{font-size:34px;color:var(--blue);font-weight:800}
+.result-line{padding:10px;background:#f5f7fa;border-radius:7px;margin:8px 0}
+footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>BAMZ UTME CBT PRACTICE</h1>
+  <p>Test your knowledge. Improve your score. Prepare for success.</p>
+</header>
+<main>
+<section class="card" id="registration">
+  <h2>Student Registration</h2>
+  <p>Enter your details before starting the practice examination.</p>
+  <label class="field" for="studentName">Full name</label>
+  <input id="studentName" type="text" placeholder="Enter your full name" autocomplete="name">
+  <label class="field" for="studentEmail">Email address</label>
+  <input id="studentEmail" type="email" placeholder="Enter your email address" autocomplete="email">
+  <div class="actions"><button id="startBtn" onclick="startExam()">Start examination</button></div>
+  <p class="muted">Chemistry: 40 questions · Physics: 40 questions · Total: 80 questions · Time allowed: 120 minutes.</p>
+  <p class="muted">Practice questions written in UTME style; they are not represented as verbatim past JAMB questions.</p>
+</section>
+
+<section class="card" id="exam">
+  <div class="topbar"><span id="progress">Question 1 of 80</span><span id="timer">120:00</span></div>
+  <p class="muted">Choose one answer for each question. You can scroll through the paper before submitting.</p>
+  <div id="questions"></div>
+  <div class="actions"><button onclick="submitExam(false)">Submit examination</button></div>
+</section>
+
+<section class="card" id="result">
+  <h2>Examination completed</h2>
+  <p id="studentResult"></p>
+  <div class="result-score" id="score"></div>
+  <p id="percentage"></p>
+  <div class="result-line" id="chemScore"></div>
+  <div class="result-line" id="physScore"></div>
+  <p id="grade"></p>
+  <p class="muted" id="deliveryNote">This result is displayed on this device. It has not been sent to the website owner.</p>
+  <button onclick="location.reload()">Take another practice test</button>
+</section>
+</main>
+<footer>BAMZ UTME CBT PRACTICE © 2026</footer>
+
+<script>
+const chemistry = [
+["The smallest particle of an element that takes part in a chemical reaction is the","Atom","Molecule","Ion","Electron","A"],
+["The atomic number of an element is the number of","Neutrons","Protons","Nucleons","Electron shells","B"],
+["Which of these is a noble gas?","Chlorine","Oxygen","Argon","Nitrogen","C"],
+["The chemical formula of water is","H2O","HO2","H2O2","OH","A"],
+["Which gas turns limewater milky?","Oxygen","Hydrogen","Carbon dioxide","Nitrogen","C"],
+["The pH of a neutral solution at 25°C is","0","7","10","14","B"],
+["Which of these is an alkali?","HCl","NaOH","H2SO4","HNO3","B"],
+["The bond in sodium chloride is mainly","Covalent","Metallic","Ionic","Hydrogen","C"],
+["The direct conversion of a solid to gas is called","Condensation","Sublimation","Freezing","Deposition","B"],
+["Which subatomic particle has a negative charge?","Proton","Neutron","Electron","Nucleus","C"],
+["The gas used with hydrogen in the Haber process is","Nitrogen","Carbon dioxide","Oxygen","Chlorine","A"],
+["A catalyst increases reaction rate mainly by","Increasing product mass","Lowering activation energy","Increasing atomic number","Changing the equilibrium constant","B"],
+["Which of these is a mixture?","Pure water","Oxygen","Air","Sodium chloride","C"],
+["The relative molecular mass of CO2 is","28","32","40","44","D"],
+["Which method separates an insoluble solid from a liquid?","Distillation","Filtration","Crystallisation","Sublimation","B"],
+["An acid reacts with a reactive metal to produce salt and","Oxygen","Hydrogen","Nitrogen","Chlorine","B"],
+["The oxidation number of oxygen in most compounds is","-2","+2","-1","0","A"],
+["Which of these is a halogen?","Sodium","Calcium","Bromine","Argon","C"],
+["The chemical symbol for potassium is","P","Po","K","Pt","C"],
+["Which gas supports combustion?","Nitrogen","Oxygen","Carbon dioxide","Hydrogen","B"],
+["Which of these processes is exothermic?","Melting ice","Evaporation","Combustion","Sublimation","C"],
+["The functional group of alcohols is","-COOH","-OH","-CHO","-NH2","B"],
+["The general formula of open-chain alkanes is","CnH2n","CnH2n+2","CnH2n-2","CnHn","B"],
+["Which compound decolourises bromine water?","Ethane","Methane","Ethene","Propane","C"],
+["The major ore of aluminium is","Haematite","Bauxite","Galena","Cassiterite","B"],
+["Electrolysis is the decomposition of a compound by","Heat","Light","Electricity","Pressure","C"],
+["During electrolysis of acidified water, which gas is produced at the cathode?","Oxygen","Hydrogen","Chlorine","Nitrogen","B"],
+["The number of moles in 22 g of CO2 (Mr = 44) is","0.25","0.5","1","2","B"],
+["Which of these is a strong mineral acid?","Ethanoic acid","Carbonic acid","Hydrochloric acid","Citric acid","C"],
+["The loss of electrons is called","Reduction","Oxidation","Neutralisation","Hydrolysis","B"],
+["Which element has the electronic configuration 2,8,1?","Magnesium","Sodium","Chlorine","Neon","B"],
+["The relative atomic mass of carbon-12 is","6","12","14","24","B"],
+["Temporary hardness of water is mainly caused by","Calcium hydrogencarbonate","Sodium chloride","Potassium nitrate","Calcium oxide","A"],
+["Which substance can be used to test for water?","Blue litmus","Anhydrous copper(II) sulfate","Limewater","Bromine water","B"],
+["The major component of natural gas is","Ethene","Methane","Propane","Butane","B"],
+["Which of these is a non-metal?","Iron","Copper","Sulfur","Aluminium","C"],
+["Complete combustion of a hydrocarbon produces","Carbon and hydrogen","Carbon monoxide and water only","Carbon dioxide and water","Carbon and oxygen","C"],
+["Which method is suitable for separating ethanol and water?","Filtration","Fractional distillation","Decantation","Magnetic separation","B"],
+["How many atoms are present in one molecule of H2SO4?","5","6","7","8","C"],
+["A substance that speeds up a reaction without being permanently used up is a","Solvent","Catalyst","Reactant","Precipitate","B"]
+];
+
+const physics = [
+["The SI unit of force is the","Joule","Newton","Watt","Pascal","B"],
+["Which instrument measures electric current?","Voltmeter","Ammeter","Thermometer","Barometer","B"],
+["The SI unit of power is the","Joule","Newton","Watt","Ohm","C"],
+["Speed is defined as","Distance multiplied by time","Distance divided by time","Time divided by distance","Displacement multiplied by time","B"],
+["The acceleration due to gravity near Earth's surface is approximately","4.9 m/s²","9.8 m/s²","12 m/s²","15 m/s²","B"],
+["Which of these is a scalar quantity?","Velocity","Force","Displacement","Mass","D"],
+["The SI unit of electrical resistance is the","Ampere","Volt","Ohm","Coulomb","C"],
+["The energy possessed by a moving body is","Potential energy","Kinetic energy","Chemical energy","Nuclear energy","B"],
+["The instrument used to measure atmospheric pressure is a","Hydrometer","Barometer","Hygrometer","Ammeter","B"],
+["The image formed by a plane mirror is","Real and inverted","Virtual and upright","Real and upright","Virtual and inverted","B"],
+["The SI unit of work is the","Newton","Joule","Watt","Pascal","B"],
+["A body continues in its state of rest or uniform motion unless acted upon by a resultant force. This is","Newton's first law","Newton's second law","Newton's third law","Law of gravitation","A"],
+["The momentum of a body is the product of its","Mass and acceleration","Mass and velocity","Weight and height","Force and time squared","B"],
+["Which of these is a vector quantity?","Time","Temperature","Distance","Acceleration","D"],
+["The frequency of a wave is measured in","Metres","Hertz","Seconds","Newtons","B"],
+["The distance between two successive crests is the","Amplitude","Frequency","Wavelength","Period","C"],
+["Sound waves cannot travel through","Air","Water","Steel","Vacuum","D"],
+["The speed of light in a vacuum is approximately","3.0 × 10^6 m/s","3.0 × 10^8 m/s","3.0 × 10^4 m/s","3.0 × 10^2 m/s","B"],
+["Which device converts electrical energy into mechanical energy?","Generator","Electric motor","Transformer","Rectifier","B"],
+["A transformer works with","Direct current only","Alternating current","Static charge","Chemical energy","B"],
+["The unit of electric charge is the","Ampere","Coulomb","Ohm","Volt","B"],
+["Ohm's law is expressed as","V = IR","P = IV²","F = ma²","Q = It²","A"],
+["Two resistors of 2 Ω and 3 Ω connected in series have a total resistance of","1 Ω","2.5 Ω","5 Ω","6 Ω","C"],
+["The energy stored in a stretched spring is","Chemical energy","Elastic potential energy","Nuclear energy","Sound energy","B"],
+["The turning effect of a force about a point is called","Pressure","Moment","Impulse","Power","B"],
+["The principle of moments states that for equilibrium,","Clockwise moments equal anticlockwise moments","All forces must be zero individually","Speed equals acceleration","Mass equals weight","A"],
+["Pressure is defined as","Force × area","Force / area","Area / force","Mass × volume","B"],
+["The SI unit of pressure is the","Newton","Joule","Pascal","Watt","C"],
+["The density of a substance is","Mass × volume","Mass / volume","Volume / mass","Weight × volume","B"],
+["The change of a liquid to vapour at its surface below boiling point is","Freezing","Condensation","Evaporation","Sublimation","C"],
+["Heat transfer through a metal rod mainly occurs by","Convection","Conduction","Radiation","Reflection","B"],
+["Which mode of heat transfer does not require a material medium?","Conduction","Convection","Radiation","Diffusion","C"],
+["The boiling point of pure water at standard atmospheric pressure is","0°C","50°C","100°C","212°C below zero","C"],
+["A convex lens is also known as a","Diverging lens","Converging lens","Plane lens","Cylindrical mirror","B"],
+["The splitting of white light into its component colours is","Reflection","Refraction","Dispersion","Diffraction","C"],
+["The charge on an electron is","Positive","Negative","Neutral","Variable and always positive","B"],
+["A fuse is connected in a circuit to protect against","Low temperature","Excessive current","Low resistance only","Magnetic poles","B"],
+["The north-seeking end of a freely suspended magnet points approximately towards","Geographical north","Geographical south","The equator","The west","A"],
+["The time taken for one complete oscillation is called the","Frequency","Amplitude","Period","Wavelength","C"],
+["The efficiency of a machine is the ratio of","Input work to output work","Useful output energy to input energy","Power to force","Mass to volume","B"]
+];
+
+let allQuestions = [];
+let answers = {};
+let timeLeft = 120 * 60;
+let timerHandle = null;
+let submitted = false;
+
+function startExam(){
+  const name = document.getElementById("studentName").value.trim();
+  const email = document.getElementById("studentEmail").value.trim();
+  if(!name || !email){
+    alert("Please enter your full name and email address.");
+    return;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    alert("Please enter a valid email address.");
+    return;
+  }
+  allQuestions = [
+    ...chemistry.map((q,i)=>({subject:"Chemistry",number:i+1,data:q})),
+    ...physics.map((q,i)=>({subject:"Physics",number:i+1,data:q}))
+  ];
+  document.getElementById("registration").style.display="none";
+  document.getElementById("exam").style.display="block";
+  renderQuestions();
+  timerHandle = setInterval(()=>{
+    timeLeft--;
+    updateTimer();
+    if(timeLeft<=0) submitExam(true);
+  },1000);
+  window.scrollTo(0,0);
+}
+
+function renderQuestions(){
+  const host=document.getElementById("questions");
+  let html="";
+  allQuestions.forEach((item,index)=>{
+    const q=item.data;
+    if(index===0 || index===40){
+      html += `<h3 class="subject-title">${item.subject} — 40 Questions</h3>`;
+    }
+    html += `<div class="question"><p>${index+1}. ${q[0]}</p>`;
+    ["A","B","C","D"].forEach((letter,j)=>{
+      html += `<label class="option"><input type="radio" name="q${index}" value="${letter}" onchange="saveAnswer(${index},'${letter}')"><strong>${letter}.</strong> ${q[j+1]}</label>`;
+    });
+    html += `</div>`;
+  });
+  host.innerHTML=html;
+  updateProgress();
+}
+function saveAnswer(index,letter){
+  answers[index]=letter;
+  updateProgress();
+}
+function updateProgress(){
+  const done=Object.keys(answers).length;
+  document.getElementById("progress").textContent=`Answered ${done} of 80 questions`;
+}
+function updateTimer(){
+  const m=Math.floor(timeLeft/60).toString().padStart(2,"0");
+  const s=(timeLeft%60).toString().padStart(2,"0");
+  document.getElementById("timer").textContent=`${m}:${s}`;
+}
+function submitExam(auto=false){
+  if(submitted)return;
+  const unanswered=80-Object.keys(answers).length;
+  if(!auto && unanswered>0 && !confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`))return;
+  if(!auto && !confirm("Are you sure you want to submit your examination?"))return;
+  submitted=true;
+  if(timerHandle)clearInterval(timerHandle);
+  let chem=0,phys=0;
+  allQuestions.forEach((item,index)=>{
+    if(answers[index]===item.data[5]){
+      if(item.subject==="Chemistry")chem++;
+      else phys++;
+    }
+  });
+  const total=chem+phys;
+  const percent=(total/80*100).toFixed(1);
+  document.getElementById("exam").style.display="none";
+  document.getElementById("result").style.display="block";
+  document.getElementById("studentResult").textContent=
+    `${document.getElementById("studentName").value.trim()} (${document.getElementById("studentEmail").value.trim()})`;
+  document.getElementById("score").textContent=`${total} / 80`;
+  document.getElementById("percentage").textContent=`Percentage: ${percent}%`;
+  document.getElementById("chemScore").textContent=`Chemistry: ${chem} / 40`;
+  document.getElementById("physScore").textContent=`Physics: ${phys} / 40`;
+  document.getElementById("grade").textContent=
+    total>=64?"Excellent work!":total>=48?"Good effort. Keep practising.":total>=32?"Keep studying and try again.":"More practice will help you improve.";
+  document.getElementById("deliveryNote").textContent=
+    "This result is currently displayed only on this device. To make scores appear in the owner's account, the website must be connected to a secure online database or form service.";
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
